@@ -752,13 +752,16 @@ export async function startScene(stage: HTMLElement, data: SceneData, hooks: Hoo
   });
   sticky.addEventListener('pointerleave', () => { pointer.x = pointer.y = 0; poke(); });
 
-  /* ---------- Render loop: full speed while moving, 30 fps when calm, stops after 7 s idle ---------- */
+  /* ---------- Render loop: full speed while moving; when calm it keeps the universe alive (globe turning, worlds
+     animating) at a low frame rate, 30 fps on desktop and 20 on touch devices. It pauses only when the universe is
+     scrolled out of view or the tab is hidden (IntersectionObserver and visibilitychange below). ---------- */
   let running = false, last = 0, prev = 0, lastPoke = performance.now(), inView = true;
+  const calmMs = matchMedia('(pointer: coarse)').matches ? 50 : 33;
   const frame = (now: number) => {
     if (!running) return;
     requestAnimationFrame(frame);
     const moving = dragging || Math.abs(globeVel) > 0.0004 || Math.abs(goalOf(targetP) - curP) > 0.0005 || curV !== 0 || Math.abs(offWant - offNow) > 0.3 || now - lastPoke < 1500;
-    if (!moving && now - last < 33) return;
+    if (!moving && now - last < calmMs) return;
     const dt = Math.min(0.1, prev ? (now - prev) / 1000 : 0.016); prev = now; last = now; t += dt;
     if (wantPick && !dragging) {
       ray.setFromCamera(ndc, camera);
@@ -768,7 +771,6 @@ export async function startScene(stage: HTMLElement, data: SceneData, hooks: Hoo
       wantPick = false;
     }
     update(dt); syncStops(); applyOffset(dt); draw();
-    if (!moving && now - lastPoke > 7000) running = false;
   };
   function poke() {
     lastPoke = performance.now();
