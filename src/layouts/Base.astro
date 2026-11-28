@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import avatar from '../assets/wael-avatar.png';
+import { site, research, education } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  jsonld?: Record<string, unknown>[];
+}
+
+const { title = site.title, description = site.description, jsonld = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+// The same portrait as the hero, so search engines can show it with the Person entry
+const portrait = await getImage({ src: avatar, width: 400, format: 'jpg' });
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  alternateName: site.publishedName,
+  url: site.url,
+  image: new URL(portrait.src, Astro.site).href,
+  email: `mailto:${site.emails[0].address}`,
+  jobTitle: 'Software Development Engineer',
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Lakehead University' },
+  alumniOf: education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school })),
+  address: { '@type': 'PostalAddress', addressRegion: 'ON', addressCountry: 'CA' },
+  knowsAbout: research.scholarLabels,
+  sameAs: [site.links.linkedin, site.links.github, site.links.scholar, site.links.orcid],
+};
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0B0B0B" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    {jsonld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+    <div class="cursor" id="cursor" hidden aria-hidden="true"><i></i></div>
+    <script>
+      import '../scripts/ui';
+    </script>
+  </body>
+</html>

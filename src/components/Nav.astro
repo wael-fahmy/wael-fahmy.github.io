@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../assets/wael-avatar.png';
+
+interface Props {
+  over?: boolean;
+}
+const { over = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const items = [
+  { href: '/', label: 'Home' },
+  { href: '/research', label: 'Research' },
+  { href: '/#projects', label: 'Projects' },
+  { href: '/cv', label: 'CV' },
+];
+---
+<nav class:list={['wrap', 'nav', { over }]} aria-label="Main">
+  <a class="wordmark" href="/">
+    {/* Inner pages always show the photo. On the home page the hero already shows it, so the nav photo
+        slides in only once you scroll past the hero (scripts/universe/index.ts toggles .away) */}
+    <Image src={avatar} widths={[56, 84]} sizes="28px" alt="" class="nav-avatar" loading="eager" />
+    Wael Fahmy
+  </a>
+  <ul>
+    {items.map((i) => <li><a href={i.href} aria-current={i.href === path ? 'page' : undefined}>{i.label}</a></li>)}
+  </ul>
+</nav>

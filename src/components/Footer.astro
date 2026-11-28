@@ -1,0 +1,14 @@
+---
+import { site } from '../data/site';
+---
+<footer class="wrap foot">
+  <p class="emails">
+    {site.emails.map((e) => <span><a href={`mailto:${e.address}`}>{e.address}</a>{e.label && <small>{e.label}</small>}</span>)}
+  </p>
+  <p class="idlinks">
+    <a href={site.links.scholar} rel="noopener">Google Scholar</a>
+    <a href={site.links.orcid} rel="noopener">ORCID</a>
+    <a href={site.links.github} rel="noopener">GitHub</a>
+    <a href={site.links.linkedin} rel="noopener">LinkedIn</a>
+  </p>
+</footer>

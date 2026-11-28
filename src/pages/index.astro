@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Universe from '../components/Universe.astro';
+import Footer from '../components/Footer.astro';
+import { counters, skills, site } from '../data/site';
+
+const experience = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const pubs = (await getCollection('publications')).sort((a, b) => a.data.order - b.data.order);
+const preprints = pubs.filter((p) => p.data.status === 'preprint');
+const robotTrust = pubs.filter((p) => p.data.program === 'Robot Trust');
+// An experience body can be a paragraph, a bullet list ("- " lines), or an intro line followed by bullets
+const bodyParts = (body?: string) => {
+  const lines = (body ?? '').trim().split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  return {
+    intro: lines.filter((l) => !l.startsWith('- ')).join(' '),
+    bullets: lines.filter((l) => l.startsWith('- ')).map((l) => l.slice(2)),
+  };
+};
+const width = (c: (typeof counters)[number]) => `${(`${c.prefix ?? ''}${c.to}${c.suffix ?? ''}`.length * 0.62 + 0.2).toFixed(1)}ch`;
+---
+<Base>
+  <main id="main">
+  <Universe />
+
+  <section class="marquee" aria-labelledby="h-skills">
+    <h2 id="h-skills" class="sr-only">Skills</h2>
+    {skills.map((row, r) => (
+      <div class:list={['marquee-row', { rev: r % 2 === 1 }]}>
+        <div class="marquee-track" style={`--dur:${56 + r * 10}s`}>
+          <ul aria-label={row.label}>{row.items.map((s) => <li>{s}</li>)}</ul>
+          <ul aria-hidden="true">{row.items.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <div class="counters" aria-label="In numbers">
+    {counters.map((c) => (
+      <div class="counter">
+        <p class="num"><span style={`--w:${width(c)}`} data-to={c.to} data-prefix={c.prefix} data-suffix={c.suffix}>{`${c.prefix ?? ''}${c.to}${c.suffix ?? ''}`}</span></p>
+        <p class="cap">{c.label}</p>
+      </div>
+    ))}
+  </div>
+
+  <section class="wrap section reveal glow" style="--g1:var(--fit);--g2:var(--health)" aria-labelledby="h-exp">
+    <div class="section-head"><h2 id="h-exp">Experience</h2><span class="eyebrow">2018 to present</span></div>
+    <div class="timeline" id="timeline">
+      <span class="tl-fill" id="tl-fill" aria-hidden="true"></span>
+      {experience.map(({ data, body }) => (
+        <article class="tl-item" style={data.colour ? `--d:${data.colour}` : undefined}>
+          <p class="tl-meta">
+            <span class="tl-co">{data.url ? <a href={data.url} rel="noopener">{data.company}</a> : data.company}</span>
+            {' · '}{data.period}{data.location && ` · ${data.location}`}
+          </p>
+          <h3 class="tl-role">{data.title}</h3>
+          {data.earlier && <p class="tl-earlier">{data.earlier}</p>}
+          {bodyParts(body).intro && <p class="tl-body">{bodyParts(body).intro}</p>}
+          {bodyParts(body).bullets.length > 0 && <ul class="tl-list">{bodyParts(body).bullets.map((b) => <li>{b}</li>)}</ul>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section reveal glow" style="--g1:var(--llm);--g2:var(--studio)" id="projects" aria-labelledby="h-proj">
+    <div class="section-head"><h2 id="h-proj">Projects</h2></div>
+    <div class="cards">
+      {projects.map(({ id, data }) => (
+        <article class="card tilt" style={data.colour ? `--d:${data.colour}` : undefined}>
+          <span class="status par">{data.status}</span>
+          <h3 class="par"><a href={`/projects/${id}`}>{data.title}</a></h3>
+          <p>{data.summary}</p>
+          <ul class="stack">{data.stack.slice(0, 4).map((s) => <li>{s}</li>)}</ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section reveal glow" style="--g1:var(--health);--g2:var(--trust)" aria-labelledby="h-res">
+    <div class="section-head">
+      <h2 id="h-res">Research</h2>
+      <span class="idlinks"><a href={site.links.scholar} rel="noopener">Google Scholar</a><a href={site.links.orcid} rel="noopener">ORCID</a><a href="/research">All research</a></span>
+    </div>
+    <div class="cards">
+      {preprints.map(({ data }) => (
+        <article class="card" style="--d:var(--health)">
+          <p class="pub-meta">{data.authors} · {data.venue}, {data.year}{data.note && ` · ${data.note}`}</p>
+          <h3>{data.title}</h3>
+          <p class="pub-links"><a href={`https://doi.org/${data.doi}`} rel="noopener">DOI</a>{data.code && <a href={data.code} rel="noopener">Code</a>}</p>
+        </article>
+      ))}
+    </div>
+    <p class="note">
+      Also in progress: {robotTrust.length} Robot Trust manuscripts on world models, augmentation, generated 3D worlds and robot safety checks. Drafts, not peer reviewed. <a href="/research">See all research</a>.
+    </p>
+  </section>
+
+  </main>
+
+  <Footer />
+</Base>

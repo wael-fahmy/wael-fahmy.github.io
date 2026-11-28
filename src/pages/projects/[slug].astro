@@ -1,0 +1,32 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base title={`${d.title} | Wael Fahmy`} description={d.summary}>
+  <Nav />
+  <main id="main" style={d.colour ? `--d:${d.colour}` : undefined}>
+    <header class="wrap page-head glow" style={`--g1:${d.colour ?? 'var(--hi)'}`}>
+      <p><a href="/#projects">All projects</a></p>
+      <span class="status">{d.status}</span>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+      {d.url && <p class="idlinks"><a href={d.url} rel="noopener">{d.url.replace(/^https?:\/\//, '')}</a></p>}
+    </header>
+    <section class="wrap section">
+      <div class="prose"><Content /></div>
+      <ul class="chiplist" aria-label="Stack">{d.stack.map((s) => <li>{s}</li>)}</ul>
+    </section>
+  </main>
+  <Footer />
+</Base>

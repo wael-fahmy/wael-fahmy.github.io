@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site, education } from '../data/site';
+---
+<Base title="CV | Wael Fahmy" description="Download Wael Fahmy's industry resume or academic CV.">
+  <Nav />
+  <main id="main">
+    <header class="wrap page-head">
+      <h1>CV</h1>
+      <p class="lede">{site.location}</p>
+    </header>
+    <section class="wrap section">
+      <div class="cv-options">
+        <div class="cv-option">
+          <a class="btn btn-primary mag" href={site.cvs.industry.href} download><span class="lbl">{site.cvs.industry.label}</span></a>
+          <p class="note">2-page PDF: summary, technical skills, professional experience, applied ML research and selected projects.</p>
+        </div>
+        <div class="cv-option">
+          <a class="btn btn-secondary mag" href={site.cvs.academic.href} download><span class="lbl">{site.cvs.academic.label}</span></a>
+          <p class="note">2-page PDF: education, research interests, preprints, manuscripts in preparation and research software.</p>
+        </div>
+      </div>
+      <h2 id="h-edu" class="section-sub">Education</h2>
+      <div class="cards" aria-labelledby="h-edu">
+        {education.map((e) => (
+          <article class="card">
+            <p class="pub-meta">{e.school} · {e.period}</p>
+            <h3>{e.degree}</h3>
+            <p>{e.detail}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>

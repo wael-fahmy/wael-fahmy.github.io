@@ -1,0 +1,118 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site, research } from '../data/site';
+
+const pubs = (await getCollection('publications')).sort((a, b) => a.data.order - b.data.order);
+const preprints = pubs.filter((p) => p.data.status === 'preprint');
+const inPrep = pubs.filter((p) => p.data.status === 'in-preparation');
+const msc = (await getCollection('msc-projects')).sort((a, b) => a.data.order - b.data.order);
+
+const bibtex = (d: (typeof preprints)[number]['data']) =>
+  [
+    `@article{${d.bibtex?.key},`,
+    `  title   = {${d.title}},`,
+    `  author  = {${d.bibtex?.authors}},`,
+    `  journal = {${d.bibtex?.journal}},`,
+    `  year    = {${d.year}},`,
+    `  doi     = {${d.doi}},`,
+    `  note    = {Preprint}`,
+    `}`,
+  ].join('\n');
+
+const jsonld = preprints.map(({ data }) => ({
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: data.title,
+  author: data.authors.split(',').map((n) => ({ '@type': 'Person', name: n.replace('*', '').trim() })),
+  datePublished: String(data.year),
+  publisher: { '@type': 'Organization', name: data.venue },
+  identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: data.doi },
+  url: `https://doi.org/${data.doi}`,
+}));
+---
+<Base title="Research | Wael Fahmy" description={research.interests} jsonld={jsonld}>
+  <Nav />
+  <main id="main">
+    <header class="wrap page-head glow" style="--g1:var(--health);--g2:var(--trust)">
+      <p class="eyebrow">Research · {site.affiliation}</p>
+      <h1>Research</h1>
+      <p class="lede">{research.interests}</p>
+      <p class="idlinks"><a href={site.links.scholar} rel="noopener">Google Scholar</a><a href={site.links.orcid} rel="noopener">ORCID</a></p>
+      <ul class="chiplist" aria-label="Research interests">{research.scholarLabels.map((l) => <li>{l}</li>)}</ul>
+      <p class="note">With {research.collaborators}</p>
+    </header>
+
+    <section class="wrap section" aria-labelledby="h-papers" data-tabs>
+      <h2 id="h-papers" class="sr-only">Papers and projects</h2>
+      <div class="tabbar" role="tablist" aria-label="Filter research">
+        <button class="tab" role="tab" id="t-pre" aria-controls="pn-pre" aria-selected="true" tabindex="0" type="button">Preprints</button>
+        <button class="tab" role="tab" id="t-prep" aria-controls="pn-prep" aria-selected="false" tabindex="-1" type="button">In preparation</button>
+        <button class="tab" role="tab" id="t-msc" aria-controls="pn-msc" aria-selected="false" tabindex="-1" type="button">MSc projects</button>
+        <span class="tab-ind" aria-hidden="true"></span>
+      </div>
+
+      <div class="cards panel" role="tabpanel" id="pn-pre" aria-labelledby="t-pre" tabindex="0">
+        {preprints.map(({ id, data }) => (
+          <article class="card" style="--d:var(--health)">
+            <p class="pub-meta">{data.authors} · {data.venue}, {data.year}{data.note && ` · ${data.note}`}</p>
+            <h3>{data.title}</h3>
+            {data.role && <p class="pub-meta"><b>{data.role}</b></p>}
+            <div class="pub-links">
+              <a href={`https://doi.org/${data.doi}`} rel="noopener">DOI</a>
+              {data.code && <a href={data.code} rel="noopener">Code</a>}
+              <button class="linkbtn" type="button" aria-expanded="false" aria-controls={`sum-${id}`}>Summary <span class="chev" aria-hidden="true">&#9662;</span></button>
+              <button class="copy" type="button" data-target={`bib-${id}`}><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" /></svg><span class="copy-lbl">Copy BibTeX</span></button>
+            </div>
+            <div class="sum" id={`sum-${id}`}><div><div class="sum-body">
+              <p>{data.summary}</p>
+              <pre class="bib" id={`bib-${id}`}>{bibtex(data)}</pre>
+            </div></div></div>
+          </article>
+        ))}
+      </div>
+
+      <div class="cards panel" role="tabpanel" id="pn-prep" aria-labelledby="t-prep" tabindex="0" hidden>
+        {inPrep.map(({ data }) => (
+          <article class="card" style={data.program ? '--d:var(--robot)' : '--d:var(--trust)'}>
+            <span class="status">In progress</span>
+            <p class="pub-meta">{data.authors}{data.program && ` · ${data.program} program`}{data.note && ` · ${data.note}`}</p>
+            <h3>{data.title}</h3>
+            <p>{data.summary}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="cards panel" role="tabpanel" id="pn-msc" aria-labelledby="t-msc" tabindex="0" hidden>
+        {msc.map(({ data }) => (
+          <article class="card" style="--d:var(--trust)">
+            <p class="pub-meta">MSc project · Lakehead University, 2024 to 2025</p>
+            <h3>{data.title}</h3>
+            <p>{data.summary}</p>
+            {data.tools && <ul class="stack">{data.tools.map((t) => <li>{t}</li>)}</ul>}
+          </article>
+        ))}
+      </div>
+      <p class="note">Manuscripts in preparation are drafts and have not been peer reviewed.</p>
+    </section>
+
+    <section class="wrap section reveal" aria-labelledby="h-soft">
+      <h2 id="h-soft">Research software and computing</h2>
+      <p class="prose">{research.software}</p>
+    </section>
+
+    <section class="wrap section reveal" aria-labelledby="h-methods">
+      <h2 id="h-methods">Methods and tools</h2>
+      <ul class="chiplist" aria-label="Methods">{research.methods.map((m) => <li>{m}</li>)}</ul>
+      <ul class="chiplist" aria-label="Tools">{research.tools.map((m) => <li>{m}</li>)}</ul>
+    </section>
+
+    <section class="wrap section reveal" aria-labelledby="h-course">
+      <h2 id="h-course">MSc coursework</h2>
+      <ul class="chiplist">{research.coursework.map((c) => <li>{c}</li>)}</ul>
+    </section>
+  </main>
+  <Footer />
+</Base>

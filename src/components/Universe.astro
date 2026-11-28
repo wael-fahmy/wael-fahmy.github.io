@@ -1,0 +1,126 @@
+---
+import { Picture } from 'astro:assets';
+import Nav from './Nav.astro';
+import avatar from '../assets/wael-avatar.png';
+import { site, stops, scene, colours } from '../data/site';
+
+const [home, ...rest] = stops;
+const contact = rest[rest.length - 1];
+const worlds = rest.slice(0, -1);
+---
+<div class="stage static" id="stage" style={`--stops: ${stops.length}`}>
+  <script is:inline>
+    // The flight needs some height. Very short windows (a phone held sideways, a heavily zoomed browser) get the
+    // stacked layout, like reduced motion. Decided once at load, so a phone's address bar never flips it.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && innerHeight >= 460) document.getElementById('stage').classList.remove('static');
+  </script>
+  <div class="stage-sticky" id="stage-sticky">
+    <div class="stage-fallback" aria-hidden="true"></div>
+    <canvas id="uni" aria-hidden="true"></canvas>
+    <div class="stage-shade" aria-hidden="true"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="labels" id="labels" aria-hidden="true"></div>
+
+    <Nav over />
+
+    <ol class="stops" aria-label="Sections of the universe">
+      {stops.map((s, i) => (
+        <li><button type="button" data-go={i} aria-label={`Go to ${s.nav}`} aria-current={i === 0 ? 'step' : undefined} style={`--d:${s.colour}`}><span aria-hidden="true">{s.nav}</span><i></i></button></li>
+      ))}
+    </ol>
+
+    <section class="stop on" data-stop="0" data-tint={colours.health} aria-label="Introduction">
+      <div class="wrap"><div class="stop-inner">
+        <p class="loc">{site.location}</p>
+        <div class="hero-id">
+          <button type="button" class="avatar-btn" id="avatar-open" aria-haspopup="dialog" aria-label="View portrait of Wael Fahmy">
+            <Picture src={avatar} formats={['avif', 'webp']} widths={[64, 128, 192, 288]} sizes="(min-width: 880px) 84px, 48px" alt="" class="avatar" loading="eager" fallbackFormat="jpg" />
+          </button>
+          <h1 class="hero-name" id="hero-name" tabindex="-1">{home.title}</h1>
+        </div>
+        <p class="roleline">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="sr-only">{site.roles.join(', ')}</span>
+          <span class="roles" aria-hidden="true">
+            {site.roles.map((r, i) => <span class:list={['role', { on: i === 0 }]}>{r}</span>)}
+          </span>
+          <span class="roles-static" aria-hidden="true">{site.roles.join(', ')}</span>
+        </p>
+        <p class="body">{site.summary}</p>
+        <div class="actions">
+          <a class="btn btn-primary mag" href="/research"><span class="lbl">See research</span></a>
+          <a class="btn btn-secondary mag" href={site.cvs.industry.href}><span class="lbl">{site.cvs.industry.label}</span></a>
+        </div>
+        <p class="idlinks">
+          <a href={site.links.scholar} rel="noopener">Google Scholar</a>
+          <a href={site.links.orcid} rel="noopener">ORCID</a>
+          <a href={site.links.github} rel="noopener">GitHub</a>
+          <a href={site.links.linkedin} rel="noopener">LinkedIn</a>
+        </p>
+        <p class="hint"><i aria-hidden="true"></i>Drag the globe, click empty space for a shooting star, scroll to travel.</p>
+      </div></div>
+    </section>
+
+    {worlds.map((s, k) => (
+      <section class="stop" data-stop={k + 1} data-tint={s.colour} aria-labelledby={`s-${s.id}`} style={`--d:${s.colour}`}>
+        <div class="wrap"><div class="stop-inner">
+          {s.eyebrow && <p class="eyebrow">{s.eyebrow}</p>}
+          <h2 id={`s-${s.id}`} tabindex="-1">{s.title}</h2>
+          {s.meta && <p class="meta">{s.meta}</p>}
+          {s.body && <p class="body">{s.body}</p>}
+          {s.items && (
+            <ul class="ilist">
+              {s.items.map((it) => (
+                <li><b>{it.href ? <a href={it.href} rel="noopener">{it.title}</a> : it.title}</b><span>{it.text}</span></li>
+              ))}
+            </ul>
+          )}
+          {s.stat && <p class="stat"><b>{s.stat.value}</b><span>{s.stat.label}</span></p>}
+          {s.links && <p class="idlinks">{s.links.map((l) => <a href={l.href} rel="noopener">{l.label}</a>)}</p>}
+          {s.note && <p class="note">{s.note}</p>}
+        </div></div>
+      </section>
+    ))}
+
+    <section class="stop" data-stop={stops.length - 1} data-tint={contact.colour} aria-labelledby="s-contact" style={`--d:${contact.colour}`}>
+      <div class="wrap"><div class="stop-inner">
+        <p class="eyebrow">{contact.eyebrow}</p>
+        <h2 id="s-contact" tabindex="-1">{contact.title}</h2>
+        <p class="body">{site.location}</p>
+        <p class="emails">
+          {site.emails.map((e) => <span><a href={`mailto:${e.address}`}>{e.address}</a>{e.label && <small>{e.label}</small>}</span>)}
+        </p>
+        <p class="idlinks">
+          <a href={site.links.linkedin} rel="noopener">LinkedIn</a>
+          <a href={site.links.github} rel="noopener">GitHub</a>
+          <a href={site.links.scholar} rel="noopener">Google Scholar</a>
+          <a href={site.links.orcid} rel="noopener">ORCID</a>
+        </p>
+        {contact.note && <p class="note">{contact.note}</p>}
+      </div></div>
+    </section>
+  </div>
+</div>
+
+<dialog class="portrait" id="portrait" aria-labelledby="portrait-name">
+  <figure>
+    <div class="portrait-photo">
+      <Picture src={avatar} formats={['avif', 'webp']} widths={[320, 400]} sizes="min(86vw, 420px)" alt="Portrait of Wael Fahmy" fallbackFormat="jpg" loading="lazy" />
+    </div>
+    <figcaption><b id="portrait-name">{site.name}</b><span>{site.roles[0]}</span></figcaption>
+  </figure>
+  <form method="dialog"><button class="portrait-close" aria-label="Close portrait">&times;</button></form>
+</dialog>
+
+<script type="application/json" id="scene-data" set:html={JSON.stringify(scene)} />
+
+<script>
+  import { initUniverse } from '../scripts/universe/index';
+  // The hero photo opens a larger portrait; Esc, the close button or a click outside closes it,
+  // and the browser returns focus to the photo
+  const portrait = document.getElementById('portrait') as HTMLDialogElement | null;
+  document.getElementById('avatar-open')?.addEventListener('click', () => portrait?.showModal());
+  portrait?.addEventListener('click', (e) => { if (e.target === portrait) portrait.close(); });
+
+  initUniverse();
+</script>
