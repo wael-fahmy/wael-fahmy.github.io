@@ -143,7 +143,7 @@ export const stops: Stop[] = [
     meta: 'Senior Full Stack Engineer, AI & Cybersecurity · Dec 2022 to Present · Montreal, remote',
     body: 'Online coaching software for personal trainers, coaching teams and gym owners.',
     items: [
-      { title: 'Web and mobile', text: 'React and React Native apps for thousands of active users' },
+      { title: 'Web and mobile', text: 'React and React Native apps for a coaching platform used by 27,500+ coaches and 350,000+ clients' },
       { title: 'APIs', text: 'Node.js (NestJS, LoopBack), MySQL and Socket.io chat' },
       { title: 'AI service', text: 'Built in Python: one gateway for every model call. Led the design of MCP tools for cardio, diet and training protocols' },
       { title: 'Security', text: 'Security audits and production RBAC' },
