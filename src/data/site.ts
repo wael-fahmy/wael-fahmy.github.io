@@ -141,7 +141,13 @@ export const stops: Stop[] = [
     eyebrow: 'Fitness',
     title: 'Fitlog',
     meta: 'Senior Full Stack Engineer, AI & Cybersecurity · Dec 2022 to Present · Montreal, remote',
-    body: 'Online coaching software for personal trainers, coaching teams and gym owners. React and React Native apps for thousands of active users, with Node.js (NestJS, LoopBack) APIs, MySQL and Socket.io chat. I built Fitlog\'s AI service in Python, one gateway for every model call, and led the design of MCP tools for cardio, diet and training protocols. Security audits and production RBAC.',
+    body: 'Online coaching software for personal trainers, coaching teams and gym owners.',
+    items: [
+      { title: 'Web and mobile', text: 'React and React Native apps for thousands of active users' },
+      { title: 'APIs', text: 'Node.js (NestJS, LoopBack), MySQL and Socket.io chat' },
+      { title: 'AI service', text: 'Built in Python: one gateway for every model call. Led the design of MCP tools for cardio, diet and training protocols' },
+      { title: 'Security', text: 'Security audits and production RBAC' },
+    ],
     links: [{ label: 'fitlog.io', href: 'https://fitlog.io' }],
   },
   {
@@ -150,7 +156,8 @@ export const stops: Stop[] = [
     colour: colours.health,
     eyebrow: 'Health',
     title: 'Clinical AI and health research',
-    body: 'Founding Engineer & Technical Lead at Charti Health AI Inc. Sole engineer on Charti, an AI medical scribe used in Canadian clinics: 51 clinician sign-ups and 29 doctors generating notes.',
+    meta: 'Founding Engineer & Technical Lead · Charti Health AI Inc. · Feb 2026 to Present',
+    body: 'Sole engineer on Charti, an AI medical scribe used in Canadian clinics: 51 clinician sign-ups and 29 doctors generating notes.',
     items: [
       { title: 'ProtCOVER', href: 'https://doi.org/10.64898/2026.11.13.766406', text: 'First author. Conformal prediction for protein variant effects. bioRxiv preprint, submitted to RECOMB 2027.' },
       { title: 'Breast cancer survival analysis', href: 'https://doi.org/10.64898/2026.09.29.26364358', text: 'Co-first author. Doubly robust survival estimation on TCGA-BRCA data. medRxiv preprint.' },
@@ -164,7 +171,12 @@ export const stops: Stop[] = [
     colour: colours.llm,
     eyebrow: 'LLMs',
     title: 'Speech in, draft note out',
-    body: 'At Charti, browser audio streams over WebSockets to a gRPC AI worker I created, for speech-to-text, an LLM draft note and clinician review. It runs in a GPU mode that self-hosts the LLM with vLLM, or a CPU mode on managed APIs, and routes across 7 AI providers and 13 models with health checks and failover. At Fitlog I built the Python AI service every model call goes through. Rennli, an AI phone receptionist, is in early development.',
+    items: [
+      { title: 'Charti pipeline', text: 'Browser audio over WebSockets to a gRPC AI worker I created: speech-to-text, an LLM draft note and clinician review' },
+      { title: 'Two modes, with failover', text: 'A GPU mode that self-hosts the LLM with vLLM, or a CPU mode on managed APIs, routing across 7 AI providers and 13 models with health checks' },
+      { title: 'Fitlog', text: 'The Python AI service every model call goes through' },
+      { title: 'Rennli', text: 'AI phone receptionist, in early development' },
+    ],
     stat: { value: '99.7%', label: 'of 6,293 AI jobs at Charti completed' },
   },
   {

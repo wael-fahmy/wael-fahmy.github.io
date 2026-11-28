@@ -4,4 +4,5 @@ company: SmartTech Sys
 period: Mar to Dec 2022
 title: Senior Software Developer
 ---
-RPA and document automation: UiPath and iRobo bots with Python OCR, NLP and computer vision steps that read scanned business documents across 20+ client workflows. Contributed to iRobo's .NET Studio.
+- RPA and document automation: UiPath and iRobo bots with Python OCR, NLP and computer vision steps that read scanned business documents across 20+ client workflows.
+- Contributed to iRobo's .NET Studio.
