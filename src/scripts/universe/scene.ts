@@ -566,6 +566,8 @@ export async function startScene(stage: HTMLElement, data: SceneData, hooks: Hoo
           }
         }
         const tries = L.kind === 'bridge' || L.kind === 'sys' ? 10 : 6;
+        // Globe pins sit close together (Thunder Bay, Ontario, Montreal): give their labels more air
+        const padX = L.kind === 'pin' ? 16 : 6, padY = L.kind === 'pin' ? 9 : 3;
         let found = -1, firstX = 0;
         const na = anchors.length / 2;
         for (let m = 0; m < na && found < 0; m++) {
@@ -584,6 +586,7 @@ export async function startScene(stage: HTMLElement, data: SceneData, hooks: Hoo
             const pxR = (L.r * focalPx) / dist, cxC = ax - L.w / 2, ayRaw = ay - L.off[1];
             const out = outwardLeft ? left : right, inw = outwardLeft ? right : left;
             cands.push(out, ay, cxC, ayRaw - pxR - L.h - 3, cxC, ayRaw + pxR + 3, out, ay + L.h + 4, out, ay - L.h - 4, inw, ay, inw, ay + L.h + 4, inw, ay - L.h - 4);
+            if (L.kind === 'pin') cands.push(out, ay + 2 * (L.h + 6), out, ay - 2 * (L.h + 6), inw, ay + 2 * (L.h + 6), inw, ay - 2 * (L.h + 6));
           } else {
             for (let j = 0; j < tries; j++) cands.push(CX[j] ? second : first, ay + CY[j] * (L.h + 4));
           }
@@ -600,7 +603,7 @@ export async function startScene(stage: HTMLElement, data: SceneData, hooks: Hoo
             if (avoid && L.stop === activeStop && boxHitsCircle(cx, cy, r, b, avoid)) continue;
             let clear = true;
             for (let i = 0; i < placed.length; i += 4) {
-              if (cx < placed[i + 2] + 6 && r + 6 > placed[i] && cy < placed[i + 3] + 3 && b + 3 > placed[i + 1]) { clear = false; break; }
+              if (cx < placed[i + 2] + padX && r + padX > placed[i] && cy < placed[i + 3] + padY && b + padY > placed[i + 1]) { clear = false; break; }
             }
             if (clear) { found = j; L.altA = a; x = cx; y = cy; }
           }

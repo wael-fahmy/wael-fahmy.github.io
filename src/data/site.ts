@@ -4,7 +4,7 @@
 export const site = {
   name: 'Wael Fahmy',
   publishedName: 'Wael A. Fahmy',
-  url: 'https://wael-fahmy.github.io',
+  url: 'https://waelfahmy.com',
   title: 'Wael Fahmy: Software Development Engineer and ML Researcher',
   description:
     'Software development engineer, AI engineer and ML researcher in Ontario, Canada. Clinical AI, fitness software, LLM systems, robot learning research and trustworthy machine learning.',
@@ -175,7 +175,7 @@ export const stops: Stop[] = [
       { title: 'Charti pipeline', text: 'Browser audio over WebSockets to a gRPC AI worker I created: speech-to-text, an LLM draft note and clinician review' },
       { title: 'Two modes, with failover', text: 'A GPU mode that self-hosts the LLM with vLLM, or a CPU mode on managed APIs, routing across 7 AI providers and 13 models with health checks' },
       { title: 'Fitlog', text: 'The Python AI service every model call goes through' },
-      { title: 'Rennli', text: 'AI phone receptionist, in early development' },
+      { title: 'Rennli', text: 'The front desk that never goes home: answers every call, text and chat, and books the appointment' },
     ],
     stat: { value: '99.7%', label: 'of 6,293 AI jobs at Charti completed' },
   },

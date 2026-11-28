@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 
 const experience = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/experience' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     order: z.number(),
     company: z.string(),
     url: z.string().url().optional(),
@@ -13,12 +13,14 @@ const experience = defineCollection({
     title: z.string(),
     earlier: z.string().optional(),
     colour: z.string().optional(),
+    logo: image().optional(),
   }),
 });
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
-  schema: z.object({
+  // cover: card image (a screenshot of the live product), optimised by astro:assets
+  schema: ({ image }) => z.object({
     order: z.number(),
     title: z.string(),
     status: z.string(),
@@ -26,6 +28,9 @@ const projects = defineCollection({
     url: z.string().url().optional(),
     stack: z.array(z.string()),
     colour: z.string().optional(),
+    cover: image().optional(),
+    logo: image().optional(),
+    logoTile: z.enum(['light', 'dark']).optional(),
   }),
 });
 

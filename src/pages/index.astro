@@ -1,5 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Aurora from '../components/Aurora.astro';
 import Base from '../layouts/Base.astro';
 import Universe from '../components/Universe.astro';
 import Footer from '../components/Footer.astro';
@@ -46,14 +48,15 @@ const width = (c: (typeof counters)[number]) => `${(`${c.prefix ?? ''}${c.to}${c
   </div>
 
   <section class="wrap section reveal glow" style="--g1:var(--fit);--g2:var(--health)" aria-labelledby="h-exp">
+    <Aurora />
     <div class="section-head"><h2 id="h-exp">Experience</h2><span class="eyebrow">2018 to present</span></div>
     <div class="timeline" id="timeline">
       <span class="tl-fill" id="tl-fill" aria-hidden="true"></span>
       {experience.map(({ data, body }) => (
         <article class="tl-item" style={data.colour ? `--d:${data.colour}` : undefined}>
           <p class="tl-meta">
-            <span class="tl-co">{data.url ? <a href={data.url} rel="noopener">{data.company}</a> : data.company}</span>
-            {' · '}{data.period}{data.location && ` · ${data.location}`}
+            {data.logo && <span class="logo-tile"><Image src={data.logo} alt="" width={22} height={22} /></span>}
+            <span class="tl-when"><span class="tl-co">{data.url ? <a href={data.url} rel="noopener">{data.company}</a> : data.company}</span>{' · '}<span class="nw">{data.period}</span>{data.location && <>{' · '}<span class="nw">{data.location}</span></>}</span>
           </p>
           <h3 class="tl-role">{data.title}</h3>
           {data.earlier && <p class="tl-earlier">{data.earlier}</p>}
@@ -65,12 +68,21 @@ const width = (c: (typeof counters)[number]) => `${(`${c.prefix ?? ''}${c.to}${c
   </section>
 
   <section class="wrap section reveal glow" style="--g1:var(--llm);--g2:var(--studio)" id="projects" aria-labelledby="h-proj">
+    <Aurora />
     <div class="section-head"><h2 id="h-proj">Projects</h2></div>
     <div class="cards">
       {projects.map(({ id, data }) => (
-        <article class="card tilt" style={data.colour ? `--d:${data.colour}` : undefined}>
+        <article class:list={['card tilt', { 'has-cover': data.cover }]} style={data.colour ? `--d:${data.colour}` : undefined}>
+          {data.cover && (
+            <div class="card-cover" aria-hidden="true">
+              <Image src={data.cover} alt="" widths={[360, 560, 800]} sizes="(min-width: 1180px) 300px, (min-width: 700px) 45vw, 92vw" loading="lazy" />
+            </div>
+          )}
           <span class="status par">{data.status}</span>
-          <h3 class="par"><a href={`/projects/${id}`}>{data.title}</a></h3>
+          <h3 class="par proj-title">
+            {data.logo && <span class:list={['logo-tile', { dark: data.logoTile === 'dark' }]}><Image src={data.logo} alt="" width={26} height={26} /></span>}
+            <a href={`/projects/${id}`}>{data.title}</a>
+          </h3>
           <p>{data.summary}</p>
           <ul class="stack">{data.stack.slice(0, 4).map((s) => <li>{s}</li>)}</ul>
         </article>
@@ -79,6 +91,7 @@ const width = (c: (typeof counters)[number]) => `${(`${c.prefix ?? ''}${c.to}${c
   </section>
 
   <section class="wrap section reveal glow" style="--g1:var(--health);--g2:var(--trust)" aria-labelledby="h-res">
+    <Aurora />
     <div class="section-head">
       <h2 id="h-res">Research</h2>
       <span class="idlinks"><a href={site.links.scholar} rel="noopener">Google Scholar</a><a href={site.links.orcid} rel="noopener">ORCID</a><a href="/research">All research</a></span>

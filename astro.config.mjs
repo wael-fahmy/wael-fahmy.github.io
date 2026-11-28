@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // User site repo: served at the domain root, so no `base`.
 export default defineConfig({
-  site: 'https://wael-fahmy.github.io',
+  site: 'https://waelfahmy.com',
   integrations: [mdx(), sitemap()],
   devToolbar: { enabled: false },
   vite: { plugins: [tailwindcss()] },

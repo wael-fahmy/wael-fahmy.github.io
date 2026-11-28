@@ -7,6 +7,7 @@ period: Dec 2022 to Present
 title: Senior Full Stack Engineer, AI & Cybersecurity
 earlier: "Since Sep 2025. Earlier: Senior Software Developer, Full Stack & Cybersecurity (Feb to Aug 2025); Senior Full Stack Developer (Dec 2022 to Jan 2025)."
 colour: "#FF7A1A"
+logo: ../../assets/logos/fitlog.png
 ---
 Online coaching software for personal trainers, coaching teams and gym owners.
 - React and React Native apps for thousands of active users, with Node.js (NestJS, LoopBack) APIs, MySQL and Socket.io chat.

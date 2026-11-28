@@ -6,6 +6,7 @@ period: Feb 2026 to Present
 title: Founding Engineer & Technical Lead
 earlier: Part-time since Jun 2026.
 colour: "#4EA8F5"
+logo: ../../assets/logos/charti.svg
 ---
 Sole engineer on Charti, an AI medical scribe used in Canadian clinics: 51 clinician sign-ups, 29 doctors generating notes and 35% writing a note on day one. I own its architecture, models, deployment and security.
 - Browser audio streamed over WebSockets to a gRPC AI worker I created, for speech-to-text, LLM draft notes and clinician review (FastAPI, PostgreSQL with pgvector, Celery, Redis).

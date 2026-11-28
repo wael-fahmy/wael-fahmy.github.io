@@ -160,3 +160,19 @@ if (ring && fine.matches && !reduce.matches) {
   });
   document.addEventListener('pointerleave', () => { active = false; ring.hidden = true; });
 }
+
+/* Aurora backgrounds: drift only while on screen; on desktop, lean gently toward the pointer */
+document.querySelectorAll<HTMLElement>('.aurora').forEach((el) => {
+  if (reduce.matches) return;
+  new IntersectionObserver((es) => el.classList.toggle('live', es[0].isIntersecting), { rootMargin: '120px 0px' }).observe(el);
+  const host = el.parentElement;
+  if (!host || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  let raf = 0, nx = 0, ny = 0;
+  host.addEventListener('pointermove', (e) => {
+    const r = host.getBoundingClientRect();
+    nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; el.style.setProperty('--mx', nx.toFixed(3)); el.style.setProperty('--my', ny.toFixed(3)); });
+  });
+  host.addEventListener('pointerleave', () => { el.style.setProperty('--mx', '0'); el.style.setProperty('--my', '0'); });
+});

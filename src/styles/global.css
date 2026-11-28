@@ -356,3 +356,37 @@ p { margin: 0; }
 .section-sub { font-size: 1.3rem; margin: 40px 0 16px; }
 .cv-options { display: flex; flex-wrap: wrap; gap: 20px 28px; }
 .cv-option { display: grid; gap: 8px; justify-items: start; max-width: 340px; }
+
+/* Project cards: cover image full-bleed at the top, fading into the card, slow zoom on hover */
+.card-cover { position: relative; margin: -22px -22px 4px; aspect-ratio: 16 / 10; overflow: hidden; background: #05070c; }
+.card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .7s var(--ease); }
+.card-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 58%, var(--surface) 100%); }
+.card.has-cover:hover .card-cover img { transform: scale(1.04); }
+
+/* Aurora: animated colour behind a section (components/Aurora.astro). Full-bleed, soft at the top and bottom edges */
+main { overflow-x: clip; }
+.aurora { position: absolute; z-index: -1; top: -80px; bottom: -80px; left: calc(50% - 50vw); right: calc(50% - 50vw); overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent); }
+.glow:has(> .aurora)::before { display: none; }
+.aurora > span { position: absolute; width: min(62vmax, 920px); aspect-ratio: 1; transform: translate3d(calc(var(--mx, 0) * var(--k)), calc(var(--my, 0) * var(--k)), 0); transition: transform 1.4s var(--ease); }
+.aurora .a1 { --k: 46px; left: calc(50% - min(62vmax, 920px) * .95); top: -12%; }
+.aurora .a2 { --k: -60px; left: calc(50% - min(62vmax, 920px) * .15); top: 8%; }
+.aurora .a3 { --k: 30px; left: calc(50% - min(62vmax, 920px) * .55); top: 40%; }
+.aurora i { display: block; width: 100%; height: 100%; border-radius: 50%; animation: aurora-drift 26s ease-in-out infinite alternate; animation-play-state: paused; }
+.aurora .a1 i { background: radial-gradient(closest-side, color-mix(in srgb, var(--g1) 24%, transparent), transparent); }
+.aurora .a2 i { background: radial-gradient(closest-side, color-mix(in srgb, var(--g2, var(--g1)) 20%, transparent), transparent); animation-duration: 31s; animation-delay: -9s; }
+.aurora .a3 i { background: radial-gradient(closest-side, color-mix(in srgb, var(--g1) 12%, transparent), transparent); animation-duration: 37s; animation-delay: -17s; }
+.aurora.live i { animation-play-state: running; }
+@keyframes aurora-drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(7%, 5%, 0) scale(1.12); } 100% { transform: translate3d(-6%, 8%, 0) scale(.92); } }
+@media (prefers-reduced-motion: reduce) { .aurora i { animation: none; } .aurora > span { transition: none; transform: none; } }
+
+/* Logos sit in small rounded tiles so every brand colour has the same contrast on the dark site */
+.logo-tile { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); vertical-align: middle; }
+.logo-tile.dark { background: #0B0B0B; box-shadow: 0 0 0 1px var(--line); }
+.logo-tile img { width: 22px; height: 22px; object-fit: contain; }
+.tl-meta { display: flex; align-items: center; gap: 10px; }
+.tl-when { min-width: 0; }
+.tl-when .nw { white-space: nowrap; }
+.proj-title { display: flex; align-items: center; gap: 10px; }
+.proj-title .logo-tile { width: 34px; height: 34px; }
+.proj-title .logo-tile img { width: 26px; height: 26px; }
